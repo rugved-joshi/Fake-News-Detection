@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detection</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📰 Fake News Detection</h1>
+
+    <p class="subtitle">
+        Detect whether a news article is Real or Fake using Machine Learning.
+    </p>
+
+    <form action="/predict" method="POST">
+
+        <textarea
+            name="news"
+            placeholder="Paste your news article here..."
+            required></textarea>
+
+        <button type="submit">
+            🔍 Detect News
+        </button>
+
+    </form>
+{% if prediction %}
+
+<div class="result">
+    <h2>{{ prediction }}</h2>
+    <p><strong>Confidence:</strong> {{ confidence }}%</p>
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
