@@ -1,6 +1,10 @@
 from flask import Flask, render_template, request
 import joblib
+import nltk
 from preprocess import clean_text
+
+# Download stopwords if they are not already available
+nltk.download("stopwords")
 
 app = Flask(__name__)
 
