@@ -8,9 +8,15 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 
-print("Step 1: Loading Dataset...")
+print("=" * 50)
+print(" FAKE NEWS DETECTION MODEL TRAINING ")
+print("=" * 50)
 
-# Load Dataset
+# -----------------------------
+# Step 1 : Load Dataset
+# -----------------------------
+print("\nStep 1: Loading Dataset...")
+
 fake = pd.read_csv("dataset/Fake.csv")
 true = pd.read_csv("dataset/True.csv")
 
@@ -21,58 +27,88 @@ true["label"] = 1
 # Merge datasets
 data = pd.concat([fake, true], ignore_index=True)
 
-# Shuffle dataset
+# Shuffle
 data = data.sample(frac=1, random_state=42).reset_index(drop=True)
 
-print("Step 2: Cleaning Text...")
+print("Dataset Shape:", data.shape)
 
-# Clean text
-data["text"] = data["text"].apply(clean_text)
+# -----------------------------
+# Step 2 : Prepare Content
+# -----------------------------
+print("\nStep 2: Cleaning Text...")
 
-# Features and Labels
-X = data["text"]
+data["title"] = data["title"].fillna("")
+data["text"] = data["text"].fillna("")
+
+# Combine title + text
+data["content"] = data["title"] + " " + data["text"]
+
+cleaned = []
+
+for i, article in enumerate(data["content"]):
+    cleaned.append(clean_text(article))
+
+    if (i + 1) % 5000 == 0:
+        print(f"Processed {i+1} articles...")
+
+data["content"] = cleaned
+
+X = data["content"]
 y = data["label"]
 
-print("Step 3: TF-IDF Vectorization...")
+# -----------------------------
+# Step 3 : TF-IDF
+# -----------------------------
+print("\nStep 3: TF-IDF Vectorization...")
 
-# TF-IDF
-vectorizer = TfidfVectorizer(max_features=5000)
+vectorizer = TfidfVectorizer(max_features=10000)
 
 X = vectorizer.fit_transform(X)
 
-print("Step 4: Splitting Dataset...")
+# -----------------------------
+# Step 4 : Split
+# -----------------------------
+print("\nStep 4: Splitting Dataset...")
 
-# Split Dataset
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
-    test_size=0.2,
+    test_size=0.20,
     random_state=42
 )
 
-print("Step 5: Training Logistic Regression Model...")
+# -----------------------------
+# Step 5 : Train
+# -----------------------------
+print("\nStep 5: Training Logistic Regression...")
 
-# Train Model
 model = LogisticRegression(max_iter=1000)
 
 model.fit(X_train, y_train)
 
-print("Step 6: Predicting...")
+# -----------------------------
+# Step 6 : Evaluate
+# -----------------------------
+print("\nStep 6: Evaluating Model...")
 
-# Prediction
 prediction = model.predict(X_test)
 
 accuracy = accuracy_score(y_test, prediction)
 
-print("\nModel Accuracy:", accuracy)
+print("\nAccuracy:", round(accuracy * 100, 2), "%")
 
-print("\nClassification Report:\n")
+print("\nClassification Report\n")
+
 print(classification_report(y_test, prediction))
 
-print("Step 7: Saving Model...")
+# -----------------------------
+# Step 7 : Save Model
+# -----------------------------
+print("\nStep 7: Saving Model...")
 
-# Save Model
 joblib.dump(model, "model/fake_news_model.pkl")
 joblib.dump(vectorizer, "model/vectorizer.pkl")
 
-print("\nModel Saved Successfully!")
+print("Model Saved Successfully!")
+
+print("\nTraining Completed Successfully!")

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,38 +8,51 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>📰 Fake News Detection</h1>
+        <h1>📰 Fake News Detection</h1>
 
-    <p class="subtitle">
-        Detect whether a news article is Real or Fake using Machine Learning.
-    </p>
+        <p class="subtitle">
+            Detect whether a news article is <strong>Real</strong> or
+            <strong>Fake</strong> using Machine Learning.
+        </p>
 
-    <form action="/predict" method="POST">
+        <form action="/predict" method="POST">
 
-        <textarea
-            name="news"
-            placeholder="Paste your news article here..."
-            required></textarea>
+            <textarea
+                name="news"
+                rows="12"
+                placeholder="Paste the complete news article here..."
+                required></textarea>
 
-        <button type="submit">
-            🔍 Detect News
-        </button>
+            <br><br>
 
-    </form>
-{% if prediction %}
+            <button type="submit">
+                🔍 Detect News
+            </button>
 
-<div class="result">
-    <h2>{{ prediction }}</h2>
-    <p><strong>Confidence:</strong> {{ confidence }}%</p>
-</div>
+        </form>
 
-{% endif %}
+        {% if prediction %}
 
-</div>
+        <div class="result">
+
+            <h2>{{ prediction }}</h2>
+
+            <p>
+                <strong>Confidence:</strong>
+                {{ confidence }}%
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
 
 </body>
+
 </html>
